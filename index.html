@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemdas Study Guide</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+<style>
+:root {
+  --primary: #1B4965;
+  --primary-light: #2A6F97;
+  --accent: #CAA53D;
+  --accent-light: #D4B85A;
+  --bg: #FAFAF8;
+  --surface: #F0EDE5;
+  --surface-hover: #E8E4D9;
+  --fg: #2C2C2C;
+  --muted: #7A7A7A;
+  --border: #D4C9B0;
+  --success: #4CAF50;
+  --error: #EF4444;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Navigation */
+.nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: #fff; border-top: 1px solid var(--border);
+  display: flex; z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0 6px; cursor: pointer; transition: all 0.15s;
+  color: var(--muted); text-decoration: none; border: none; background: none;
+  font-family: inherit;
+}
+.nav-item.active { color: var(--primary); }
+.nav-item .material-icons-round { font-size: 26px; }
+.nav-item span { font-size: 11px; font-weight: 600; margin-top: 2px; }
+
+/* Pages */
+.page { display: none; padding: 20px 16px 100px; max-width: 600px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* Header */
+.app-header { text-align: center; margin-bottom: 20px; padding-top: 8px; }
+.app-header h1 { font-size: 32px; font-weight: 800; color: var(--fg); }
+.app-header p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+/* Grade Selector */
+.grade-selector { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
+.grade-btn {
+  padding: 10px 22px; border-radius: var(--radius-sm); border: 2px solid var(--border);
+  background: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+  transition: all 0.15s; color: var(--fg); font-family: inherit;
+}
+.grade-btn.active {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+}
+.grade-btn:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+/* Progress Card */
+.progress-card {
+  background: var(--primary); border-radius: var(--radius); padding: 24px;
+  color: #fff; margin-bottom: 28px;
+}
+.progress-card .label { font-size: 14px; font-weight: 600; opacity: 0.85; }
+.progress-card .points { font-size: 30px; font-weight: 800; margin-top: 4px; }
+.progress-bar-bg {
+  height: 8px; background: rgba(255,255,255,0.25); border-radius: 4px;
+  margin-top: 14px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: var(--accent); border-radius: 4px;
+  transition: width 0.4s ease;
+}
+.progress-percent { font-size: 13px; margin-top: 6px; opacity: 0.8; }
+
+/* Category Grid */
+.section-title { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.category-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px 14px; text-align: center; cursor: pointer; transition: all 0.15s;
+}
+.category-card:hover { background: var(--surface-hover); transform: translateY(-1px); }
+.category-icon {
+  width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.category-card h3 { font-size: 14px; font-weight: 600; }
+.category-card .count { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* Topic List */
+.back-btn {
+  display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px;
+  border-radius: 20px; background: var(--surface); border: none; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: var(--fg); margin-bottom: 16px;
+  font-family: inherit; transition: background 0.15s;
+}
+.back-btn:hover { background: var(--surface-hover); }
+.page-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.page-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+.topic-card {
+  display: flex; align-items: center; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 14px 16px; margin-bottom: 10px; cursor: pointer; transition: all 0.15s;
+}
+.topic-card:hover { background: var(--surface-hover); }
+.topic-card.completed { border-color: var(--success); border-width: 2px; }
+.topic-info { flex: 1; }
+.topic-info h4 { font-size: 15px; font-weight: 600; }
+.topic-info .hebrew { font-size: 16px; color: var(--muted); margin-top: 2px; }
+.topic-meta { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.points-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--accent); color: #fff; padding: 3px 8px;
+  border-radius: 8px; font-size: 12px; font-weight: 700;
+}
+.cards-count { font-size: 12px; color: var(--muted); }
+.topic-status { margin-left: 12px; }
+
+/* Study View */
+.study-header {
+  background: var(--primary); border-radius: var(--radius); padding: 20px;
+  color: #fff; margin-bottom: 20px;
+}
+.study-header .desc { font-size: 14px; opacity: 0.85; margin-top: 10px; line-height: 1.5; }
+.cd-track { font-size: 13px; opacity: 0.7; margin-top: 6px; }
+
+.study-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px;
+}
+.study-card .question { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.study-card .answer-box {
+  background: #fff; padding: 10px 12px; border-radius: 8px;
+  font-size: 14px; line-height: 1.5; color: var(--fg);
+}
+
+.action-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px; border-radius: 14px; border: none;
+  font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+  font-family: inherit; color: #fff;
+}
+.action-btn:hover { opacity: 0.9; }
+.action-btn.quiz { background: var(--accent); }
+.action-btn.complete { background: var(--success); }
+.action-btn.uncomplete { background: var(--muted); }
+.btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; margin-bottom: 24px; }
+
+/* Quiz */
+.quiz-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.quiz-close {
+  width: 40px; height: 40px; border-radius: 50%; background: var(--surface);
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-family: inherit; transition: background 0.15s;
+}
+.quiz-close:hover { background: var(--surface-hover); }
+.quiz-counter { font-size: 16px; font-weight: 600; }
+.quiz-progress { height: 4px; background: rgba(0,0,0,0.08); border-radius: 2px; margin-bottom: 30px; overflow: hidden; }
+.quiz-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+.flashcard-container { position: relative; height: 320px; margin-bottom: 30px; perspective: 1000px; }
+.flashcard {
+  position: absolute; inset: 0; border-radius: 24px; padding: 28px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.25s, transform 0.25s; cursor: pointer;
+}
+.flashcard-front {
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.flashcard-front .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.flashcard-front .q-text { font-size: 20px; font-weight: 600; text-align: center; line-height: 1.4; }
+.flashcard-front .hint { font-size: 13px; color: var(--muted); margin-top: 24px; }
+.flashcard-back { background: var(--primary); color: #fff; }
+.flashcard-back .label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; margin-bottom: 12px; }
+.flashcard-back .a-text { font-size: 20px; font-weight: 600; text-align: center; line-height: 1.4; }
+.flashcard.hidden { opacity: 0; pointer-events: none; transform: scale(0.95); }
+
+.quiz-buttons { display: flex; gap: 12px; }
+.quiz-btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 16px; border-radius: 14px; border: none; font-size: 16px;
+  font-weight: 700; cursor: pointer; color: #fff; transition: all 0.15s;
+  font-family: inherit;
+}
+.quiz-btn:hover { opacity: 0.9; }
+.quiz-btn.wrong { background: var(--error); }
+.quiz-btn.right { background: var(--success); }
+
+/* Results */
+.results-container { text-align: center; padding: 40px 20px; }
+.results-icon { font-size: 72px; }
+.results-title { font-size: 28px; font-weight: 800; margin-top: 16px; }
+.results-score { font-size: 52px; font-weight: 800; margin-top: 12px; }
+.results-detail { font-size: 15px; color: var(--muted); margin-top: 8px; }
+.results-bonus { font-size: 14px; color: var(--success); margin-top: 8px; }
+.results-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
+.results-btn {
+  padding: 16px; border-radius: 14px; border: none; font-size: 16px;
+  font-weight: 700; cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.results-btn.primary { background: var(--primary); color: #fff; }
+.results-btn.secondary { background: var(--surface); color: var(--fg); border: 1px solid var(--border); }
+.results-btn:hover { opacity: 0.9; }
+
+/* Progress Page */
+.progress-ring { width: 130px; height: 130px; margin: 20px auto; position: relative; }
+.progress-ring-circle {
+  width: 100%; height: 100%; border-radius: 50%; border: 8px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+}
+.progress-ring-inner {
+  width: 100px; height: 100px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 26px; font-weight: 800;
+}
+.stats-row { display: flex; gap: 12px; justify-content: center; margin: 20px 0; }
+.stat-box {
+  background: var(--surface); border-radius: 12px; padding: 14px 18px;
+  text-align: center; min-width: 85px;
+}
+.stat-box .num { font-size: 22px; font-weight: 800; }
+.stat-box .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.section-header {
+  display: flex; align-items: center; gap: 8px; margin-top: 24px; margin-bottom: 12px;
+}
+.section-header h3 { font-size: 16px; font-weight: 700; }
+.section-badge {
+  background: var(--surface); padding: 2px 8px; border-radius: 8px;
+  font-size: 12px; color: var(--muted);
+}
+
+.progress-topic {
+  display: flex; align-items: center; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px 14px; margin-bottom: 8px;
+}
+.progress-topic.done { border-color: var(--success); }
+.progress-topic .info { flex: 1; margin-left: 10px; }
+.progress-topic .info h4 { font-size: 14px; font-weight: 500; }
+.progress-topic .pts { font-size: 12px; font-weight: 700; color: var(--accent); }
+.progress-topic .score { font-size: 11px; color: var(--muted); }
+
+/* Settings */
+.settings-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+}
+.settings-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+.settings-card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.settings-row {
+  display: flex; justify-content: space-between; padding: 10px 0;
+  border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row .label { color: var(--muted); }
+.settings-row .value { font-weight: 600; }
+
+.reset-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 14px; border-radius: 14px; border: none;
+  background: var(--error); color: #fff; font-size: 16px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.reset-btn:hover { opacity: 0.9; }
+
+.confirm-box {
+  background: var(--surface); border: 2px solid var(--error);
+  border-radius: var(--radius-sm); padding: 16px; margin-top: 12px;
+}
+.confirm-box p { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--fg); }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button {
+  flex: 1; padding: 12px; border-radius: 10px; border: none;
+  font-weight: 700; font-size: 14px; cursor: pointer; color: #fff;
+  font-family: inherit;
+}
+.confirm-btns .cancel { background: var(--muted); }
+.confirm-btns .danger { background: var(--error); }
+
+.footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; line-height: 1.6; }
+
+/* Topics list page */
+.topics-section-header {
+  display: flex; align-items: center; gap: 8px; margin-top: 20px; margin-bottom: 10px;
+}
+.topics-section-header .material-icons-round { font-size: 20px; }
+.topics-section-header h3 { font-size: 15px; font-weight: 700; }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.page.active { animation: fadeIn 0.2s ease; }
+
+/* Responsive */
+@media (max-width: 400px) {
+  .grade-selector { gap: 6px; }
+  .grade-btn { padding: 8px 16px; font-size: 14px; }
+  .progress-card .points { font-size: 26px; }
+  .category-grid { gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="app-header">
+    <h1>Chemdas</h1>
+    <p>Torah Study Guide</p>
+  </div>
+  <div class="grade-selector" id="grade-selector"></div>
+  <div class="progress-card">
+    <div class="label">Your Progress</div>
+    <div class="points" id="home-points">0 / 600 points</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="home-bar" style="width:0%"></div></div>
+    <div class="progress-percent" id="home-percent">0% complete</div>
+  </div>
+  <div class="section-title">Study Categories</div>
+  <div class="category-grid" id="category-grid"></div>
+</div>
+
+<!-- CATEGORY PAGE -->
+<div id="page-category" class="page">
+  <button class="back-btn" onclick="showPage('home')">
+    <span class="material-icons-round" style="font-size:18px">arrow_back</span> Back
+  </button>
+  <div class="page-title" id="cat-title"></div>
+  <div class="page-subtitle" id="cat-subtitle"></div>
+  <div id="cat-topics"></div>
+</div>
+
+<!-- TOPIC STUDY PAGE -->
+<div id="page-topic" class="page">
+  <button class="back-btn" id="topic-back-btn">
+    <span class="material-icons-round" style="font-size:18px">arrow_back</span> Back
+  </button>
+  <div class="page-title" id="topic-title"></div>
+  <div class="page-subtitle" id="topic-hebrew"></div>
+  <div class="study-header" id="study-header"></div>
+  <div class="section-title">Study Cards (<span id="card-count"></span>)</div>
+  <div id="study-cards"></div>
+  <div class="btn-group" id="topic-actions"></div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="page-quiz" class="page">
+  <div class="quiz-header">
+    <button class="quiz-close" onclick="exitQuiz()">
+      <span class="material-icons-round">close</span>
+    </button>
+    <div class="quiz-counter" id="quiz-counter">1 / 10</div>
+    <div style="width:40px"></div>
+  </div>
+  <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-bar"></div></div>
+  <div class="flashcard-container" id="flashcard-container"></div>
+  <div class="quiz-buttons" id="quiz-buttons" style="display:none"></div>
+</div>
+
+<!-- RESULTS PAGE -->
+<div id="page-results" class="page">
+  <div class="results-container" id="results-container"></div>
+</div>
+
+<!-- TOPICS LIST PAGE -->
+<div id="page-topics" class="page">
+  <div class="app-header">
+    <h1 style="font-size:28px">All Topics</h1>
+    <p id="topics-subtitle"></p>
+  </div>
+  <div id="topics-list"></div>
+</div>
+
+<!-- PROGRESS PAGE -->
+<div id="page-progress" class="page">
+  <div class="app-header">
+    <h1 style="font-size:28px">Progress</h1>
+    <p id="progress-grade-label"></p>
+  </div>
+  <div id="progress-content"></div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div id="page-settings" class="page">
+  <div class="app-header" style="text-align:left">
+    <h1 style="font-size:28px">Settings</h1>
+  </div>
+  <div id="settings-content"></div>
+</div>
+
+<!-- NAVIGATION -->
+<nav class="nav">
+  <button class="nav-item active" onclick="showPage('home')" id="nav-home">
+    <span class="material-icons-round">home</span><span>Home</span>
+  </button>
+  <button class="nav-item" onclick="showPage('topics')" id="nav-topics">
+    <span class="material-icons-round">menu_book</span><span>Topics</span>
+  </button>
+  <button class="nav-item" onclick="showPage('progress')" id="nav-progress">
+    <span class="material-icons-round">bar_chart</span><span>Progress</span>
+  </button>
+  <button class="nav-item" onclick="showPage('settings')" id="nav-settings">
+    <span class="material-icons-round">settings</span><span>Settings</span>
+  </button>
+</nav>
+
+<script>
+// ===== DATA =====
+const CATEGORIES = [
+  { id: "berachos", name: "Berachos", icon: "auto_awesome", color: "#CAA53D" },
+  { id: "torah", name: "Torah", icon: "menu_book", color: "#1B4965" },
+  { id: "tefillah", name: "Tefillah", icon: "record_voice_over", color: "#6A5ACD" },
+  { id: "calendar", name: "Calendar & Holidays", icon: "event", color: "#2E7D32" },
+  { id: "halacha", name: "Halacha", icon: "gavel", color: "#C62828" },
+  { id: "history", name: "History & Concepts", icon: "history_edu", color: "#E65100" },
+  { id: "mishkan", name: "Mishkan & Shul", icon: "account_balance", color: "#4527A0" },
+  { id: "skills", name: "Hebrew Skills", icon: "translate", color: "#00695C" },
+];
+
+const GRADE_POINTS = { 3: 600, 4: 800, 5: 1000, 6: 1200 };
+
+const STUDY_TOPICS = [
+  {id:"al-hamichya",title:"על המחיה",hebrewTitle:"Al Hamichya",category:"berachos",points:60,grades:[3,4,5,6],cdTrack:"1 & 2",description:"ברכה אחרונה after eating from the five grains, wine, or שבעת המינים.",studyItems:[{question:"When do you say על המחיה?",answer:"After eating foods from the five grains (wheat, barley, rye, oats, spelt)"},{question:"What do you add for wine?",answer:"ועל פרי הגפן"},{question:"What do you add for שבעת המינים fruits?",answer:"ועל הפירות"},{question:"What do you add for food + wine together?",answer:"על המחיה ועל פרי הגפן"},{question:"What are the five grains?",answer:"Wheat, Barley, Rye, Oats, Spelt"}]},
+  {id:"borei-nefashos",title:"בורא נפשות",hebrewTitle:"Borei Nefashos",category:"berachos",points:15,grades:[3,4,5,6],cdTrack:"3",description:"ברכה אחרונה after foods NOT from the five grains or שבעת המינים.",studyItems:[{question:"When do you say בורא נפשות?",answer:"After eating foods not from the five grains or שבעת המינים (e.g., fruits, vegetables, water, meat)"},{question:"What does בורא נפשות רבות mean?",answer:"Who creates many living beings"},{question:"What does וחסרונן mean?",answer:"And their needs"},{question:"How does the ברכה end?",answer:"ברוך חי העולמים — Blessed is the Life of the worlds"}]},
+  {id:"parashiyos",title:"פרשיות",hebrewTitle:"Parashiyos",category:"torah",points:60,grades:[3,4,5,6],cdTrack:"4",description:"Weekly Torah portions by the Five Books.",studyItems:[{question:"בראשית — how many פרשיות?",answer:"12: Bereishis, Noach, Lech Lecha, Vayeira, Chayei Sarah, Toldos, Vayeitzei, Vayishlach, Vayeishev, Mikeitz, Vayigash, Vayechi"},{question:"שמות — how many פרשיות?",answer:"11: Shemos, Va'eira, Bo, Beshalach, Yisro, Mishpatim, Terumah, Tetzaveh, Ki Sisa, Vayakhel, Pekudei"},{question:"ויקרא — how many פרשיות?",answer:"10: Vayikra, Tzav, Shemini, Tazria, Metzora, Acharei Mos, Kedoshim, Emor, Behar, Bechukosai"},{question:"במדבר — how many פרשיות?",answer:"10: Bamidbar, Naso, Behaaloscha, Shelach, Korach, Chukas, Balak, Pinchas, Matos, Masei"},{question:"דברים — how many פרשיות?",answer:"11: Devarim, Va'eschanan, Eikev, Re'eh, Shoftim, Ki Seitzei, Ki Savo, Nitzavim, Vayelech, Haazinu, V'zos Habracha"},{question:"First פרשה in the Torah?",answer:"בראשית"},{question:"Last פרשה in the Torah?",answer:"וזאת הברכה"}]},
+  {id:"sifrei-tanach",title:"כ״ד ספרי תנ״ך",hebrewTitle:"24 Books of Tanach",category:"torah",points:60,grades:[5,6],cdTrack:"19",description:"The 24 books: תורה, נביאים, כתובים.",studyItems:[{question:"תורה — how many books?",answer:"5: Bereishis, Shemos, Vayikra, Bamidbar, Devarim"},{question:"נביאים — how many books?",answer:"8: Yehoshua, Shoftim, Shmuel, Melachim, Yeshayahu, Yirmiyahu, Yechezkel, Trei Asar"},{question:"כתובים — how many books?",answer:"11: Tehillim, Mishlei, Iyov, Shir Hashirim, Rus, Eichah, Koheles, Esther, Daniel, Ezra/Nechemia, Divrei Hayamim"},{question:"What does תנ״ך stand for?",answer:"תורה, נביאים, כתובים"},{question:"Total books in תנ״ך?",answer:"24"}]},
+  {id:"asher-yatzar",title:"אשר יצר",hebrewTitle:"Asher Yatzar",category:"berachos",points:25,grades:[3,4,5,6],cdTrack:"5",description:"ברכה said after using the restroom, thanking Hashem for the body.",studyItems:[{question:"When do you say אשר יצר?",answer:"After using the restroom"},{question:"What does אשר יצר את האדם בחכמה mean?",answer:"Who formed man with wisdom"},{question:"What does the ברכה thank Hashem for?",answer:"Creating the body with openings and cavities that function properly"},{question:"What if one opening closed or one cavity opened?",answer:"It would be impossible to survive and stand before Hashem"},{question:"How does the ברכה end?",answer:"רופא כל בשר ומפליא לעשות — Who heals all flesh and acts wondrously"}]},
+  {id:"months",title:"חדשי השנה",hebrewTitle:"Months of the Year",category:"calendar",points:20,grades:[3,4,5,6],cdTrack:"6",description:"The twelve Hebrew months in order.",studyItems:[{question:"Month 1?",answer:"ניסן — Nisan"},{question:"Month 2?",answer:"אייר — Iyar"},{question:"Month 3?",answer:"סיון — Sivan"},{question:"Month 4?",answer:"תמוז — Tamuz"},{question:"Month 5?",answer:"אב — Av"},{question:"Month 6?",answer:"אלול — Elul"},{question:"Month 7?",answer:"תשרי — Tishrei"},{question:"Month 8?",answer:"חשון — Cheshvan"},{question:"Month 9?",answer:"כסלו — Kislev"},{question:"Month 10?",answer:"טבת — Teves"},{question:"Month 11?",answer:"שבט — Shvat"},{question:"Month 12?",answer:"אדר — Adar"}]},
+  {id:"berachos-weather",title:"ברכות: ברק, רעם, קשת",hebrewTitle:"Lightning, Thunder, Rainbow",category:"berachos",points:15,grades:[3,4,5,6],cdTrack:"7",description:"ברכות on lightning, thunder, and rainbow.",studyItems:[{question:"ברכה on lightning?",answer:"עושה מעשה בראשית — Who makes the works of creation"},{question:"ברכה on thunder?",answer:"שכחו וגבורתו מלא עולם — Whose strength and power fill the world"},{question:"ברכה on a rainbow?",answer:"זוכר הברית ונאמן בבריתו וקים במאמרו — Who remembers the covenant, is faithful to it, and keeps His word"},{question:"What does the rainbow remind us of?",answer:"Hashem's promise to נח never to destroy the world with a flood"}]},
+  {id:"gematriyos",title:"גימטריות",hebrewTitle:"Gematriyos",category:"skills",points:25,grades:[3,4,5,6],cdTrack:"8",description:"Numerical value of each Hebrew letter.",studyItems:[{question:"א (Alef)?",answer:"1"},{question:"ב (Beis)?",answer:"2"},{question:"ג (Gimmel)?",answer:"3"},{question:"ד (Daled)?",answer:"4"},{question:"ה (Hei)?",answer:"5"},{question:"ו (Vav)?",answer:"6"},{question:"ז (Zayin)?",answer:"7"},{question:"ח (Ches)?",answer:"8"},{question:"ט (Tes)?",answer:"9"},{question:"י (Yud)?",answer:"10"},{question:"כ (Kaf)?",answer:"20"},{question:"ל (Lamed)?",answer:"30"},{question:"מ (Mem)?",answer:"40"},{question:"נ (Nun)?",answer:"50"},{question:"ס (Samech)?",answer:"60"},{question:"ע (Ayin)?",answer:"70"},{question:"פ (Pei)?",answer:"80"},{question:"צ (Tzadi)?",answer:"90"},{question:"ק (Kuf)?",answer:"100"},{question:"ר (Reish)?",answer:"200"},{question:"ש (Shin)?",answer:"300"},{question:"ת (Tav)?",answer:"400"}]},
+  {id:"sidrei-mishna",title:"סדרי משנה",hebrewTitle:"Sidrei Mishna",category:"torah",points:25,grades:[4,5,6],description:"The six orders of the משנה.",studyItems:[{question:"סדר א׳?",answer:"זרעים — Seeds/food"},{question:"סדר ב׳?",answer:"מועד — שבת/יום טוב"},{question:"סדר ג׳?",answer:"נשים — Laws involving women"},{question:"סדר ד׳?",answer:"נזיקין — Damages, property, courts"},{question:"סדר ה׳?",answer:"קדשים — Holy things, קרבנות, כשרות"},{question:"סדר ו׳?",answer:"טהרות — Purity and impurity"},{question:"How many orders in the משנה?",answer:"6 (שישה סדרי משנה / ש״ס)"}]},
+  {id:"aseres-hadiberos",title:"עשרת הדברות",hebrewTitle:"Aseres Hadiberos",category:"history",points:45,grades:[5,6],cdTrack:"10",description:"The Ten Commandments given at הר סיני.",studyItems:[{question:"דיבור א׳?",answer:"אנכי ה׳ אלקיך — I am Hashem your G-d"},{question:"דיבור ב׳?",answer:"לא יהיה לך — No other gods"},{question:"דיבור ג׳?",answer:"לא תשא — Do not take Hashem's name in vain"},{question:"דיבור ד׳?",answer:"זכור את יום השבת — Remember שבת"},{question:"דיבור ה׳?",answer:"כבד את אביך ואת אמך — Honor your parents"},{question:"דיבור ו׳?",answer:"לא תרצח — Do not murder"},{question:"דיבור ז׳?",answer:"לא תנאף — Do not commit adultery"},{question:"דיבור ח׳?",answer:"לא תגנב — Do not steal"},{question:"דיבור ט׳?",answer:"לא תענה — Do not bear false witness"},{question:"דיבור י׳?",answer:"לא תחמד — Do not covet"}]},
+  {id:"eser-makos",title:"עשר מכות",hebrewTitle:"Eser Makos",category:"history",points:25,grades:[3,4,5,6],cdTrack:"11",description:"The Ten Plagues in מצרים.",studyItems:[{question:"מכה א׳?",answer:"דם — Blood"},{question:"מכה ב׳?",answer:"צפרדע — Frogs"},{question:"מכה ג׳?",answer:"כנים — Lice"},{question:"מכה ד׳?",answer:"ערוב — Wild beasts"},{question:"מכה ה׳?",answer:"דבר — Animal disease"},{question:"מכה ו׳?",answer:"שחין — Boils"},{question:"מכה ז׳?",answer:"ברד — Hail"},{question:"מכה ח׳?",answer:"ארבה — Locusts"},{question:"מכה ט׳?",answer:"חושך — Darkness"},{question:"מכה י׳?",answer:"מכת בכורות — Death of the firstborn"}]},
+  {id:"shevatim",title:"שבטים",hebrewTitle:"12 Tribes",category:"history",points:25,grades:[3,4,5,6],cdTrack:"13",description:"The twelve tribes of ישראל.",studyItems:[{question:"Name the 12 שבטים",answer:"ראובן, שמעון, לוי, יהודה, יששכר, זבולון, דן, נפתלי, גד, אשר, יוסף (אפרים ומנשה), בנימין"},{question:"Father of the שבטים?",answer:"יעקב אבינו"},{question:"Which שבט split into two?",answer:"יוסף — into אפרים and מנשה"},{question:"Which שבט served in the בית המקדש?",answer:"לוי"},{question:"Which שבט were the כהנים from?",answer:"לוי (from אהרן)"},{question:"Which שבט did kings come from?",answer:"יהודה"}]},
+  {id:"chamesh-megillos",title:"חמש מגילות",hebrewTitle:"Chamesh Megillos",category:"torah",points:25,grades:[6],cdTrack:"17",description:"The five מגילות and when each is read.",studyItems:[{question:"When is שיר השירים read?",answer:"פסח"},{question:"When is מגילת רות read?",answer:"שבועות"},{question:"When is מגילת איכה read?",answer:"תשעה באב"},{question:"When is קהלת read?",answer:"סוכות"},{question:"When is מגילת אסתר read?",answer:"פורים"}]},
+  {id:"shabbasos-meyuchados",title:"שבתות מיוחדות",hebrewTitle:"Special Shabbosos",category:"calendar",points:25,grades:[6],description:"Special שבתות throughout the year.",studyItems:[{question:"שבת הגדול?",answer:"The שבת before פסח"},{question:"שבת שובה?",answer:"The שבת before יום כיפור"},{question:"שבת זכור?",answer:"The שבת before פורים"},{question:"שבת פרה?",answer:"The שבת after פורים"},{question:"שבת חזון?",answer:"The שבת before תשעה באב"},{question:"שבת נחמו?",answer:"The שבת after תשעה באב"}]},
+  {id:"eiruvin",title:"עירובין",hebrewTitle:"Eiruvin",category:"halacha",points:20,grades:[3,4,5,6],description:"Three types of עירובין.",studyItems:[{question:"עירוב חצירות?",answer:"Allows carrying on שבת within an enclosed area"},{question:"עירוב תבשילין?",answer:"Allows cooking for שבת when יום טוב falls on Friday"},{question:"עירוב תחומין?",answer:"Allows walking an extra 2,000 אמות beyond the city limit on שבת/יום טוב"},{question:"How many types of עירובין?",answer:"3"}]},
+  {id:"shivas-haminim",title:"שבעת המינים",hebrewTitle:"Shiv'as Haminim",category:"halacha",points:15,grades:[3,4,5,6],cdTrack:"12",description:"The Seven Species of ארץ ישראל.",studyItems:[{question:"What are the שבעת המינים?",answer:"Wheat, Barley, Grapes, Figs, Pomegranates, Olives (oil), Dates (honey)"},{question:"Which are grains?",answer:"Wheat and Barley"},{question:"Which are fruits?",answer:"Grapes, Figs, Pomegranates, Olives, Dates"},{question:"ברכה אחרונה on שבעת המינים fruits?",answer:"על העץ (part of על המחיה)"},{question:"Where are the שבעת המינים mentioned?",answer:"In the תורה, describing ארץ ישראל"}]},
+  {id:"daled-parshiyos",title:"ד׳ פרשיות",hebrewTitle:"Daled Parshiyos",category:"calendar",points:35,grades:[3,4,5,6],description:"Four special Torah readings before פסח.",studyItems:[{question:"פרשת שקלים?",answer:"Half-shekel donation. Read on/before ראש חודש אדר."},{question:"פרשת זכור?",answer:"Remembering עמלק attacked us. Read before פורים."},{question:"פרשת פרה?",answer:"Laws of the פרה אדומה. Read before פרשת החודש."},{question:"פרשת החודש?",answer:"Laws of פסח and the קרבן פסח. Read before ראש חודש ניסן."}]},
+  {id:"sheva-mitzvos",title:"ז׳ מצוות בני נח",hebrewTitle:"Sheva Mitzvos Bnei Noach",category:"halacha",points:30,grades:[3,4,5,6],cdTrack:"15",description:"Seven laws for all of humanity.",studyItems:[{question:"מצוה א׳?",answer:"Do not worship idols"},{question:"מצוה ב׳?",answer:"Do not curse Hashem's name"},{question:"מצוה ג׳?",answer:"Do not murder"},{question:"מצוה ד׳?",answer:"Do not steal"},{question:"מצוה ה׳?",answer:"Do not commit immorality"},{question:"מצוה ו׳?",answer:"Do not eat a limb from a living animal"},{question:"מצוה ז׳?",answer:"Set up courts of justice"}]},
+  {id:"ma-barah-hashem",title:"מה ברא ה׳",hebrewTitle:"Ma Barah Hashem",category:"history",points:30,grades:[3,4,5,6],cdTrack:"16",description:"What Hashem created each day.",studyItems:[{question:"יום א׳?",answer:"Light and darkness"},{question:"יום ב׳?",answer:"The sky (רקיע)"},{question:"יום ג׳?",answer:"Land, seas, vegetation"},{question:"יום ד׳?",answer:"Sun, moon, stars"},{question:"יום ה׳?",answer:"Fish and birds"},{question:"יום ו׳?",answer:"Animals and Man (אדם וחוה)"},{question:"יום ז׳?",answer:"Hashem rested — שבת"}]},
+  {id:"lamed-tes-melachos-1",title:"ל״ט מלאכות (1-11)",hebrewTitle:"39 Melachos",category:"halacha",points:40,grades:[3,4,5,6],cdTrack:"21",description:"מלאכות 1-11: related to making bread.",studyItems:[{question:"מלאכה א׳?",answer:"חורש — Plowing"},{question:"מלאכה ב׳?",answer:"זורע — Sowing"},{question:"מלאכה ג׳?",answer:"קוצר — Harvesting"},{question:"מלאכה ד׳?",answer:"מעמר — Gathering"},{question:"מלאכה ה׳?",answer:"דש — Threshing"},{question:"מלאכה ו׳?",answer:"זורה — Winnowing"},{question:"מלאכה ז׳?",answer:"בורר — Selecting"},{question:"מלאכה ח׳?",answer:"טוחן — Grinding"},{question:"מלאכה ט׳?",answer:"מרקד — Sifting"},{question:"מלאכה י׳?",answer:"לש — Kneading"},{question:"מלאכה י״א?",answer:"אופה/בישול — Baking/Cooking"}]},
+  {id:"lamed-tes-melachos-2",title:"ל״ט מלאכות (12-24)",hebrewTitle:"39 Melachos",category:"halacha",points:50,grades:[3,4,5,6],cdTrack:"22",description:"מלאכות 12-24: related to making clothing.",studyItems:[{question:"מלאכה י״ב?",answer:"גוזז — Shearing"},{question:"מלאכה י״ג?",answer:"מלבן — Bleaching"},{question:"מלאכה י״ד?",answer:"מנפץ — Combing"},{question:"מלאכה ט״ו?",answer:"צובע — Dyeing"},{question:"מלאכה ט״ז?",answer:"טווה — Spinning"},{question:"מלאכה י״ז?",answer:"מיסך — Setting up the loom"},{question:"מלאכה י״ח?",answer:"עושה שתי בתי נירין — Making two loops"},{question:"מלאכה י״ט?",answer:"אורג — Weaving"},{question:"מלאכה כ׳?",answer:"פוצע — Unraveling"},{question:"מלאכה כ״א?",answer:"קושר — Tying a knot"},{question:"מלאכה כ״ב?",answer:"מתיר — Untying a knot"},{question:"מלאכה כ״ג?",answer:"תופר — Sewing"},{question:"מלאכה כ״ד?",answer:"קורע — Tearing"}]},
+  {id:"lamed-tes-melachos-3",title:"ל״ט מלאכות (25-39)",hebrewTitle:"39 Melachos",category:"halacha",points:55,grades:[3,4,5,6],cdTrack:"23",description:"מלאכות 25-39: building, writing, and finishing.",studyItems:[{question:"מלאכה כ״ה?",answer:"צד — Trapping"},{question:"מלאכה כ״ו?",answer:"שוחט — Slaughtering"},{question:"מלאכה כ״ז?",answer:"מפשיט — Skinning"},{question:"מלאכה כ״ח?",answer:"מעבד — Tanning"},{question:"מלאכה כ״ט?",answer:"ממחק — Smoothing"},{question:"מלאכה ל׳?",answer:"משרטט — Scoring lines"},{question:"מלאכה ל״א?",answer:"מחתך — Cutting to size"},{question:"מלאכה ל״ב?",answer:"כותב — Writing"},{question:"מלאכה ל״ג?",answer:"מוחק — Erasing"},{question:"מלאכה ל״ד?",answer:"בונה — Building"},{question:"מלאכה ל״ה?",answer:"סותר — Demolishing"},{question:"מלאכה ל״ו?",answer:"מכבה — Extinguishing"},{question:"מלאכה ל״ז?",answer:"מבעיר — Kindling"},{question:"מלאכה ל״ח?",answer:"מכה בפטיש — Final blow"},{question:"מלאכה ל״ט?",answer:"הוצאה — Carrying between domains"}]},
+  {id:"shemoneh-esrei",title:"שמונה עשרה",hebrewTitle:"Shemoneh Esrei",category:"tefillah",points:140,grades:[3,4,5,6],description:"19 ברכות: שבח, בקשה, הודאה.",studyItems:[{question:"How many ברכות in שמונה עשרה?",answer:"19"},{question:"What are the 3 sections?",answer:"שבח (Praise), בקשה (Request), הודאה (Thanks)"},{question:"ברכה א׳ — אבות?",answer:"שבח: Greatness of our forefathers"},{question:"ברכה ב׳ — גבורות?",answer:"שבח: Might of Hashem"},{question:"ברכה ג׳ — קדושה?",answer:"שבח: Holiness"},{question:"ברכה ד׳ — בינה?",answer:"בקשה: Understanding"},{question:"ברכה ה׳ — תשובה?",answer:"בקשה: Help to do תשובה"},{question:"ברכה ו׳ — סליחה?",answer:"בקשה: Forgiveness"},{question:"ברכה ז׳ — גאולה?",answer:"בקשה: Redemption"},{question:"ברכה ח׳ — רפואה?",answer:"בקשה: Health and healing"},{question:"ברכה ט׳ — ברכת השנים?",answer:"בקשה: Livelihood"},{question:"ברכה י׳ — קיבוץ גלויות?",answer:"בקשה: Gathering to ארץ ישראל"},{question:"ברכה י״א — דין?",answer:"בקשה: Return of justice"},{question:"ברכה י״ב — ברכת המינים?",answer:"בקשה: Against enemies of the Jewish people"},{question:"ברכה י״ג — צדיקים?",answer:"בקשה: Reward for צדיקים"},{question:"ברכה י״ד — בנין ירושלים?",answer:"בקשה: Rebuilding ירושלים"},{question:"ברכה ט״ו — מלכות בית דוד?",answer:"בקשה: Coming of משיח"},{question:"ברכה ט״ז — קבלת תפילה?",answer:"בקשה: Answering our תפילות"},{question:"ברכה י״ז — עבודה?",answer:"הודאה: עבודה in the בית המקדש"},{question:"ברכה י״ח — הודאה?",answer:"הודאה: Thanking Hashem"},{question:"ברכה י״ט — שלום?",answer:"הודאה: Peace"}]},
+  {id:"keilei-hamishkan",title:"כלי המשכן",hebrewTitle:"Keilei Hamishkan",category:"mishkan",points:25,grades:[3,4,5,6],description:"Holy vessels of the משכן and their locations.",studyItems:[{question:"What is in the קדש הקדשים?",answer:"The ארון (Ark)"},{question:"What 3 items are in the קדש?",answer:"מזבח הזהב (Golden Altar), שלחן (Table), מנורה"},{question:"What 2 items are in the חצר?",answer:"מזבח הנחושת (Copper Altar), כיור (Washing Basin)"},{question:"What was on the שלחן?",answer:"לחם הפנים (Showbread)"},{question:"What was the מזבח הזהב for?",answer:"Burning the קטורת (incense)"},{question:"What was the כיור for?",answer:"כהנים washed hands and feet before serving"}]},
+  {id:"bigdei-kehuna",title:"בגדי כהונה",hebrewTitle:"Bigdei Kehuna",category:"mishkan",points:25,grades:[3,4,5,6],description:"Eight garments of the כהן גדול.",studyItems:[{question:"How many garments does the כהן גדול wear?",answer:"8"},{question:"ציץ?",answer:"Golden head plate on the forehead"},{question:"מצנפת?",answer:"Turban"},{question:"מעיל?",answer:"Blue robe with bells and pomegranates"},{question:"חושן?",answer:"Breastplate with 12 stones for the 12 שבטים"},{question:"אבנט?",answer:"Belt/sash"},{question:"אפוד?",answer:"Apron"},{question:"כתונת?",answer:"Tunic (worn underneath)"},{question:"מכנסיים?",answer:"Pants"}]},
+  {id:"parts-of-shul",title:"בית כנסת",hebrewTitle:"Parts of a Shul",category:"mishkan",points:15,grades:[3,4,5,6],description:"Main parts of a shul.",studyItems:[{question:"ארון קודש?",answer:"Where the תורה is kept"},{question:"בימה?",answer:"Raised area where the תורה is read"},{question:"עמוד?",answer:"Where the חזן davens"},{question:"עזרת נשים?",answer:"Women's section"},{question:"פרוכת?",answer:"Curtain over the ארון קודש"}]},
+  {id:"mitzvah-jobs",title:"תפקידי מצוה",hebrewTitle:"Mitzvah Jobs in Shul",category:"mishkan",points:15,grades:[3,4,5,6],description:"Roles in the shul.",studyItems:[{question:"בעל קורא?",answer:"Reads from the ספר תורה"},{question:"בעל תוקע?",answer:"Blows the שופר"},{question:"חזן?",answer:"Leads the davening"},{question:"מוהל?",answer:"Performs a ברית מילה"},{question:"שוחט?",answer:"Kosher slaughter"}]},
+  {id:"simanei-haseder",title:"סימני הסדר",hebrewTitle:"Simanei Haseder",category:"calendar",points:25,grades:[3,4,5,6],cdTrack:"18",description:"The 15 steps of the פסח סדר.",studyItems:[{question:"סימן א׳?",answer:"קדש — קידוש"},{question:"סימן ב׳?",answer:"ורחץ — Wash hands (no ברכה)"},{question:"סימן ג׳?",answer:"כרפס — Vegetable in salt water"},{question:"סימן ד׳?",answer:"יחץ — Break the middle מצה"},{question:"סימן ה׳?",answer:"מגיד — Tell the story of יציאת מצרים"},{question:"סימן ו׳?",answer:"רחצה — Wash hands (with ברכה)"},{question:"סימן ז׳?",answer:"מוציא — ברכה on bread"},{question:"סימן ח׳?",answer:"מצה — Eat מצה"},{question:"סימן ט׳?",answer:"מרור — Bitter herbs"},{question:"סימן י׳?",answer:"כורך — Sandwich of מצה and מרור"},{question:"סימן י״א?",answer:"שלחן עורך — Festive meal"},{question:"סימן י״ב?",answer:"צפון — Eat the אפיקומן"},{question:"סימן י״ג?",answer:"ברך — ברכת המזון"},{question:"סימן י״ד?",answer:"הלל — Songs of praise"},{question:"סימן ט״ו?",answer:"נרצה — Conclusion"}]}
+];
+
+// ===== STATE =====
+let state = {
+  grade: parseInt(localStorage.getItem('chemdas_grade') || '3'),
+  completedTopics: JSON.parse(localStorage.getItem('chemdas_completed') || '{}'),
+  quizScores: JSON.parse(localStorage.getItem('chemdas_scores') || '{}'),
+  currentCategory: null,
+  currentTopic: null,
+};
+
+let quizState = { index: 0, known: 0, showAnswer: false, items: [] };
+
+function save() {
+  localStorage.setItem('chemdas_grade', state.grade);
+  localStorage.setItem('chemdas_completed', JSON.stringify(state.completedTopics));
+  localStorage.setItem('chemdas_scores', JSON.stringify(state.quizScores));
+}
+
+function getTopicsForGrade() {
+  return STUDY_TOPICS.filter(t => t.grades.includes(state.grade));
+}
+
+function getPointsEarned() {
+  return getTopicsForGrade().filter(t => state.completedTopics[t.id]).reduce((s, t) => s + t.points, 0);
+}
+
+function getPointsRequired() { return GRADE_POINTS[state.grade] || 600; }
+
+// ===== NAVIGATION =====
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  const navBtn = document.getElementById('nav-' + pageId);
+  if (navBtn) navBtn.classList.add('active');
+  window.scrollTo(0, 0);
+
+  if (pageId === 'home') renderHome();
+  if (pageId === 'topics') renderTopicsList();
+  if (pageId === 'progress') renderProgress();
+  if (pageId === 'settings') renderSettings();
+}
+
+// ===== HOME =====
+function renderHome() {
+  const earned = getPointsEarned();
+  const required = getPointsRequired();
+  const pct = Math.min(Math.round((earned / required) * 100), 100);
+  document.getElementById('home-points').textContent = `${earned} / ${required} points`;
+  document.getElementById('home-bar').style.width = pct + '%';
+  document.getElementById('home-percent').textContent = pct + '% complete';
+
+  // Grade selector
+  const gs = document.getElementById('grade-selector');
+  const ordinal = {3:'3rd',4:'4th',5:'5th',6:'6th'};
+  gs.innerHTML = [3,4,5,6].map(g =>
+    `<button class="grade-btn ${state.grade===g?'active':''}" onclick="setGrade(${g})">${ordinal[g]}</button>`
+  ).join('');
+
+  // Categories
+  const topics = getTopicsForGrade();
+  const grid = document.getElementById('category-grid');
+  grid.innerHTML = CATEGORIES.map(cat => {
+    const catTopics = topics.filter(t => t.category === cat.id);
+    if (catTopics.length === 0) return '';
+    const completed = catTopics.filter(t => state.completedTopics[t.id]).length;
+    return `<div class="category-card" onclick="openCategory('${cat.id}')">
+      <div class="category-icon" style="background:${cat.color}20">
+        <span class="material-icons-round" style="color:${cat.color};font-size:28px">${cat.icon}</span>
+      </div>
+      <h3>${cat.name}</h3>
+      <div class="count">${completed}/${catTopics.length} topics</div>
+    </div>`;
+  }).join('');
+}
+
+function setGrade(g) {
+  state.grade = g;
+  save();
+  renderHome();
+}
+
+// ===== CATEGORY =====
+function openCategory(catId) {
+  state.currentCategory = catId;
+  const cat = CATEGORIES.find(c => c.id === catId);
+  const topics = getTopicsForGrade().filter(t => t.category === catId);
+
+  document.getElementById('cat-title').textContent = cat.name;
+  document.getElementById('cat-subtitle').textContent = `${topics.length} topics for Grade ${state.grade}`;
+
+  document.getElementById('cat-topics').innerHTML = topics.map(t => {
+    const done = state.completedTopics[t.id];
+    return `<div class="topic-card ${done?'completed':''}" onclick="openTopic('${t.id}')">
+      <div class="topic-info">
+        <h4>${t.title}</h4>
+        <div class="hebrew">${t.hebrewTitle}</div>
+        <div class="topic-meta">
+          <span class="points-badge"><span class="material-icons-round" style="font-size:12px">star</span> ${t.points} pts</span>
+          <span class="cards-count">${t.studyItems.length} cards</span>
+        </div>
+      </div>
+      <div class="topic-status">
+        <span class="material-icons-round" style="color:${done?'var(--success)':'var(--muted)'}; font-size:28px">${done?'check_circle':'chevron_right'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  showPageDirect('category');
+}
+
+// ===== TOPIC =====
+function openTopic(topicId) {
+  state.currentTopic = topicId;
+  const topic = STUDY_TOPICS.find(t => t.id === topicId);
+  const done = state.completedTopics[topicId];
+  const score = state.quizScores[topicId];
+
+  document.getElementById('topic-title').textContent = topic.title;
+  document.getElementById('topic-hebrew').textContent = topic.hebrewTitle;
+
+  // Back button
+  document.getElementById('topic-back-btn').onclick = () => {
+    if (state.currentCategory) openCategory(state.currentCategory);
+    else showPage('home');
+  };
+
+  // Header
+  let headerHtml = `<div style="display:flex;align-items:center;justify-content:space-between">
+    <div><span class="points-badge" style="background:#CAA53D"><span class="material-icons-round" style="font-size:14px">star</span> ${topic.points} points</span>
+    ${topic.cdTrack ? `<div class="cd-track">CD Track: ${topic.cdTrack}</div>` : ''}</div>
+    ${score !== undefined ? `<div style="background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:10px;font-weight:700;color:#fff">Quiz: ${score}%</div>` : ''}
+  </div>
+  <div class="desc">${topic.description}</div>`;
+  document.getElementById('study-header').innerHTML = headerHtml;
+
+  // Cards
+  document.getElementById('card-count').textContent = topic.studyItems.length;
+  document.getElementById('study-cards').innerHTML = topic.studyItems.map(item =>
+    `<div class="study-card">
+      <div class="question">${item.question}</div>
+      <div class="answer-box">${item.answer}</div>
+    </div>`
+  ).join('');
+
+  // Actions
+  document.getElementById('topic-actions').innerHTML = `
+    <button class="action-btn quiz" onclick="startQuiz('${topicId}')">
+      <span class="material-icons-round">quiz</span> Quiz Me
+    </button>
+    <button class="action-btn ${done?'uncomplete':'complete'}" onclick="toggleComplete('${topicId}')">
+      <span class="material-icons-round">${done?'undo':'check_circle'}</span> ${done?'Mark as Not Studied':'Mark as Studied'}
+    </button>`;
+
+  showPageDirect('topic');
+}
+
+function toggleComplete(topicId) {
+  if (state.completedTopics[topicId]) {
+    delete state.completedTopics[topicId];
+  } else {
+    state.completedTopics[topicId] = true;
+  }
+  save();
+  openTopic(topicId);
+}
+
+// ===== QUIZ =====
+function startQuiz(topicId) {
+  const topic = STUDY_TOPICS.find(t => t.id === topicId);
+  quizState = { index: 0, known: 0, showAnswer: false, items: [...topic.studyItems], topicId };
+  renderQuiz();
+  showPageDirect('quiz');
+}
+
+function renderQuiz() {
+  const { index, items, showAnswer } = quizState;
+  const item = items[index];
+  document.getElementById('quiz-counter').textContent = `${index + 1} / ${items.length}`;
+  document.getElementById('quiz-bar').style.width = `${((index + 1) / items.length) * 100}%`;
+
+  const container = document.getElementById('flashcard-container');
+  container.innerHTML = `
+    <div class="flashcard flashcard-front ${showAnswer?'hidden':''}" onclick="revealAnswer()">
+      <div class="label">Question</div>
+      <div class="q-text">${item.question}</div>
+      <div class="hint">Tap to reveal answer</div>
+    </div>
+    <div class="flashcard flashcard-back ${showAnswer?'':'hidden'}">
+      <div class="label">Answer</div>
+      <div class="a-text">${item.answer}</div>
+    </div>`;
+
+  const btns = document.getElementById('quiz-buttons');
+  btns.style.display = showAnswer ? 'flex' : 'none';
+  btns.innerHTML = `
+    <button class="quiz-btn wrong" onclick="quizNext(false)">
+      <span class="material-icons-round">close</span> Study More
+    </button>
+    <button class="quiz-btn right" onclick="quizNext(true)">
+      <span class="material-icons-round">check</span> Know It!
+    </button>`;
+}
+
+function revealAnswer() {
+  if (quizState.showAnswer) return;
+  quizState.showAnswer = true;
+  renderQuiz();
+}
+
+function quizNext(known) {
+  if (known) quizState.known++;
+  if (quizState.index >= quizState.items.length - 1) {
+    showResults();
+    return;
+  }
+  quizState.index++;
+  quizState.showAnswer = false;
+  renderQuiz();
+}
+
+function showResults() {
+  const { known, items, topicId } = quizState;
+  const score = Math.round((known / items.length) * 100);
+  const topic = STUDY_TOPICS.find(t => t.id === topicId);
+  state.quizScores[topicId] = score;
+  if (score >= 80) state.completedTopics[topicId] = true;
+  save();
+
+  const passed = score >= 80;
+  document.getElementById('results-container').innerHTML = `
+    <div class="results-icon">${passed ? '🏆' : '📖'}</div>
+    <div class="results-title">${passed ? 'Great Job!' : 'Keep Studying!'}</div>
+    <div class="results-score" style="color:${passed?'var(--success)':'var(--error)'}">${score}%</div>
+    <div class="results-detail">You knew ${known} out of ${items.length} cards</div>
+    ${passed ? `<div class="results-bonus">Topic marked as studied! +${topic.points} points</div>` : ''}
+    <div class="results-buttons">
+      <button class="results-btn primary" onclick="startQuiz('${topicId}')">Try Again</button>
+      <button class="results-btn secondary" onclick="openTopic('${topicId}')">Back to Topic</button>
+    </div>`;
+
+  showPageDirect('results');
+}
+
+function exitQuiz() {
+  if (quizState.topicId) openTopic(quizState.topicId);
+  else showPage('home');
+}
+
+// ===== TOPICS LIST =====
+function renderTopicsList() {
+  const topics = getTopicsForGrade();
+  document.getElementById('topics-subtitle').textContent = `Grade ${state.grade} — ${topics.length} topics`;
+
+  let html = '';
+  CATEGORIES.forEach(cat => {
+    const catTopics = topics.filter(t => t.category === cat.id);
+    if (catTopics.length === 0) return;
+    html += `<div class="topics-section-header">
+      <span class="material-icons-round" style="color:${cat.color}">${cat.icon}</span>
+      <h3 style="color:${cat.color}">${cat.name}</h3>
+    </div>`;
+    catTopics.forEach(t => {
+      const done = state.completedTopics[t.id];
+      html += `<div class="topic-card ${done?'completed':''}" onclick="state.currentCategory='${cat.id}';openTopic('${t.id}')">
+        <div class="topic-info">
+          <h4>${t.title}</h4>
+          <div style="font-size:12px;color:var(--muted)">${t.hebrewTitle} — ${t.points} pts</div>
+        </div>
+        <span class="material-icons-round" style="color:${done?'var(--success)':'var(--muted)'}; font-size:22px">${done?'check_circle':'chevron_right'}</span>
+      </div>`;
+    });
+  });
+  document.getElementById('topics-list').innerHTML = html;
+}
+
+// ===== PROGRESS =====
+function renderProgress() {
+  const earned = getPointsEarned();
+  const required = getPointsRequired();
+  const pct = Math.min(Math.round((earned / required) * 100), 100);
+  const topics = getTopicsForGrade();
+  const completed = topics.filter(t => state.completedTopics[t.id]);
+  const remaining = topics.filter(t => !state.completedTopics[t.id]);
+  const needed = Math.max(required - earned, 0);
+
+  document.getElementById('progress-grade-label').textContent = `Grade ${state.grade}`;
+
+  let html = `
+    <div class="progress-ring">
+      <div class="progress-ring-circle">
+        <div class="progress-ring-inner" style="background:${pct>=100?'var(--success)':'var(--primary)'}">${pct}%</div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:26px;font-weight:800">${earned} / ${required}</div>
+      <div style="font-size:14px;color:var(--muted)">points earned</div>
+      ${pct >= 100 ? '<div style="display:inline-flex;align-items:center;gap:6px;background:var(--success);color:#fff;padding:8px 14px;border-radius:20px;margin-top:12px;font-weight:700;font-size:14px">🏆 Goal Reached!</div>' : ''}
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="num" style="color:var(--success)">${completed.length}</div><div class="lbl">Completed</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--primary)">${remaining.length}</div><div class="lbl">Remaining</div></div>
+      <div class="stat-box"><div class="num" style="color:#CAA53D">${needed}</div><div class="lbl">Pts Needed</div></div>
+    </div>`;
+
+  if (completed.length > 0) {
+    html += `<div class="section-header"><h3>Completed</h3><span class="section-badge">${completed.length}</span></div>`;
+    completed.forEach(t => {
+      const sc = state.quizScores[t.id];
+      html += `<div class="progress-topic done">
+        <span class="material-icons-round" style="color:var(--success);font-size:20px">check_circle</span>
+        <div class="info"><h4>${t.title}</h4></div>
+        <div style="text-align:right"><div class="pts">${t.points} pts</div>${sc!==undefined?`<div class="score">${sc}%</div>`:''}</div>
+      </div>`;
+    });
+  }
+
+  if (remaining.length > 0) {
+    html += `<div class="section-header"><h3>Remaining</h3><span class="section-badge">${remaining.length}</span></div>`;
+    remaining.forEach(t => {
+      html += `<div class="progress-topic">
+        <span class="material-icons-round" style="color:var(--muted);font-size:20px">radio_button_unchecked</span>
+        <div class="info"><h4>${t.title}</h4></div>
+        <div class="pts">${t.points} pts</div>
+      </div>`;
+    });
+  }
+
+  document.getElementById('progress-content').innerHTML = html;
+}
+
+// ===== SETTINGS =====
+function renderSettings() {
+  const earned = getPointsEarned();
+  const completedCount = Object.keys(state.completedTopics).length;
+
+  document.getElementById('settings-content').innerHTML = `
+    <h3 style="font-size:16px;font-weight:700;margin-bottom:12px">Select Your Grade</h3>
+    <div class="grade-selector" style="margin-bottom:24px">
+      ${[3,4,5,6].map(g => {const o={3:'3rd',4:'4th',5:'5th',6:'6th'};return `<button class="grade-btn ${state.grade===g?'active':''}" onclick="setGrade(${g});renderSettings()">${o[g]}<br><span style="font-size:11px;font-weight:400;opacity:0.7">${GRADE_POINTS[g]} pts</span></button>`;}).join('')}
+    </div>
+
+    <div class="settings-card">
+      <h3>About Chemdas</h3>
+      <p>The Chemdas program is a Yedios Klaliyos (General Torah Knowledge) program at Torah School of Greater Washington for Grades 3-6. Students study and are tested on various Torah topics to earn points toward the end-of-year celebration.</p>
+      <div style="margin-top:14px">
+        <div class="settings-row"><span class="label">3rd Grade Goal</span><span class="value">600 points</span></div>
+        <div class="settings-row"><span class="label">4th Grade Goal</span><span class="value">800 points</span></div>
+        <div class="settings-row"><span class="label">5th Grade Goal</span><span class="value">1,000 points</span></div>
+        <div class="settings-row"><span class="label">6th Grade Goal</span><span class="value">1,200 points</span></div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Your Stats</h3>
+      <div class="settings-row"><span class="label">Current Grade</span><span class="value">${{3:'3rd',4:'4th',5:'5th',6:'6th'}[state.grade]} Grade</span></div>
+      <div class="settings-row"><span class="label">Points Earned</span><span class="value">${earned}</span></div>
+      <div class="settings-row"><span class="label">Topics Completed</span><span class="value">${completedCount}</span></div>
+    </div>
+
+    <button class="reset-btn" onclick="confirmReset()">
+      <span class="material-icons-round">delete_outline</span> Reset All Progress
+    </button>
+    <div id="confirm-reset"></div>
+
+    <div class="footer">Torah School of Greater Washington<br>Chemdas 5784 (2023-2024)</div>`;
+}
+
+function confirmReset() {
+  document.getElementById('confirm-reset').innerHTML = `
+    <div class="confirm-box">
+      <p>Are you sure? This will erase all your progress.</p>
+      <div class="confirm-btns">
+        <button class="cancel" onclick="document.getElementById('confirm-reset').innerHTML=''">Cancel</button>
+        <button class="danger" onclick="resetAll()">Reset</button>
+      </div>
+    </div>`;
+}
+
+function resetAll() {
+  state.completedTopics = {};
+  state.quizScores = {};
+  state.grade = 3;
+  save();
+  renderSettings();
+  document.getElementById('confirm-reset').innerHTML = '';
+}
+
+// ===== HELPERS =====
+function showPageDirect(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  // Don't change nav active state for sub-pages
+  window.scrollTo(0, 0);
+}
+
+// ===== INIT =====
+renderHome();
+</script>
+</body>
+</html>
